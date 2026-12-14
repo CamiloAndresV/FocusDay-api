@@ -11,6 +11,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 
 @Service
 public class YouVersionService {
@@ -20,6 +21,7 @@ public class YouVersionService {
     private final String appKey;
     private final int bibleId;
     private final String versionName;
+    private final ZoneId timeZone;
 
     private LocalDate cachedDate;
     private VerseOfTheDayResponse cachedVerse;
@@ -28,16 +30,18 @@ public class YouVersionService {
             RestClient youVersionRestClient,
             @Value("${focusday.youversion.app-key}") String appKey,
             @Value("${focusday.youversion.bible-id}") int bibleId,
-            @Value("${focusday.youversion.version-name}") String versionName
+            @Value("${focusday.youversion.version-name}") String versionName,
+            @Value("${focusday.youversion.time-zone}") String timeZone
     ) {
         this.restClient = youVersionRestClient;
         this.appKey = appKey;
         this.bibleId = bibleId;
         this.versionName = versionName;
+        this.timeZone = ZoneId.of(timeZone);
     }
 
     public synchronized VerseOfTheDayResponse getVerseOfTheDay() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(timeZone);
         if (today.equals(cachedDate) && cachedVerse != null) {
             return cachedVerse;
         }
